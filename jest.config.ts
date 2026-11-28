@@ -2,6 +2,7 @@ import type { Config } from '@jest/types';
 
 const config: Config.InitialOptions = {
   verbose: true,
+  watchman: false,
   transform: {
     '^.+\\.(ts|tsx)$': 'ts-jest'
   },

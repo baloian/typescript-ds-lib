@@ -1,6 +1,6 @@
 import {
   longestCommonSubsequence,
-  longestCommonSubsequenceLength,
+  longestCommonSubsequenceLength
 } from '../algorithms/longest-common-subsequence';
 
 function isSubsequence(sub: string, str: string): boolean {
@@ -108,7 +108,7 @@ describe('longestCommonSubsequence', () => {
         ['AGGTAB', 'GXTXAYB'],
         ['abc', 'acb'],
         ['aab', 'azb'],
-        ['hello world', 'hallo word'],
+        ['hello world', 'hallo word']
       ];
       for (const [a, b] of pairs) {
         const lcs = longestCommonSubsequence(a, b);
@@ -125,7 +125,7 @@ describe('longestCommonSubsequence', () => {
         ['hello', 'hello'],
         ['', 'abc'],
         ['aaa', 'aa'],
-        ['kitten', 'sitting'],
+        ['kitten', 'sitting']
       ];
       for (const [a, b] of pairs) {
         expect(longestCommonSubsequence(a, b).length).toBe(longestCommonSubsequenceLength(a, b));

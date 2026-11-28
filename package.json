@@ -1,6 +1,6 @@
 {
   "name": "typescript-ds-lib",
-  "version": "0.5.2",
+  "version": "0.5.4",
   "description": "A collection of TypeScript data structure implementations",
   "author": "Artiom Baloian <artiom.baloian@gmail.com>",
   "license": "MIT",
@@ -24,8 +24,8 @@
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",
-    "@types/node": "^26.4.1",
-    "prettier": "^3.9.6",
+    "@types/node": "^26.6.11",
+    "prettier": "^3.10.1",
     "ts-jest": "^29.4.11",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"

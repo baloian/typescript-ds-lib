@@ -3,7 +3,7 @@ import { BaseCollection } from './base-collection';
 import { Comparator } from '../types';
 
 export interface PriorityQueue<T> {
-  push(element: T, priority: number): void;
+  push(element: T): void;
   pop(): T | undefined;
   front(): T | undefined;
 }
@@ -17,8 +17,8 @@ export class PriorityQueue<T> extends BaseCollection<T> implements PriorityQueue
   }
 
   /**
-   * Adds an element with a priority to the queue.
-   * Lower priority numbers have higher precedence.
+   * Adds an element to the queue.
+   * Priority is determined by the comparator provided to the constructor.
    */
   push(element: T): void {
     this.heap.push(element);

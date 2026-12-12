@@ -320,7 +320,7 @@ console.log(cache.has('a'));  // false
 
 
 # Map
-A map implementation in TypeScript that maintains key-value pairs in sorted order based on the keys, implemented as a red-black tree.
+A map implementation in TypeScript that maintains key-value pairs in sorted order based on the keys, implemented as a red-black tree. `insert`, `find` and `remove` run in O(log n) time.
 
 ## Constructor
 `constructor(comparator: Comparator<K> = (a: K, b: K) => a < b)` - Creates a new map with the given comparator.
@@ -421,16 +421,16 @@ console.log(queue.front());  // 2
 
 
 # Red-Black Tree
-A self-balancing binary search tree (Red-Black key-value Tree) implementation in TypeScript that maintains balance through color properties and rotation operations, ensuring O(log n) time complexity for basic operations.
+A self-balancing binary search tree (Red-Black key-value Tree) implementation in TypeScript that maintains balance through color properties and rotation operations, ensuring O(log n) time complexity for basic operations. The red-black properties are restored after every insertion and removal, so the height of the tree stays at most 2·log2(n + 1) for any sequence of operations.
 
 ## Constructor
 `constructor(comparator: Comparator<K> = (a: K, b: K) => a < b)` - Creates a new red-black tree with the given comparator.
 
 ## Methods
-`insert(key: K, value: V)` - Inserts a new key-value pair into the tree while maintaining red-black properties.  
-`remove(key: K)` - Removes a key-value pair from the tree if it exists while maintaining red-black properties.  
-`forEach(callback: (key: K, value: V) => void)` - Executes a callback function for each key-value pair in the tree.  
-`find(key: K)` - Searches for a key in the tree and returns true if found.  
+`insert(key: K, value: V)` - Inserts a new key-value pair into the tree, or updates the value if the key exists, while maintaining red-black properties. O(log n).  
+`remove(key: K)` - Removes a key-value pair from the tree if it exists while maintaining red-black properties. O(log n).  
+`forEach(callback: (key: K, value: V) => void)` - Executes a callback function for each key-value pair in the tree, in key order as defined by the comparator.  
+`find(key: K)` - Returns the value associated with the given key, or `undefined` if the key is not found. O(log n).  
 `min()` - Returns the minimum value stored in the tree.  
 `max()` - Returns the maximum value stored in the tree.  
 `isEmpty()` - Checks if the tree is empty.  

@@ -192,11 +192,11 @@ console.log(denseGraph.edgeCount());             // 2
 # Hash Table
 A hash table implementation in TypeScript that provides efficient key-value pair storage and retrieval using a hash function for indexing.
 
-**NOTE:** If a key is an instance of a class that provides a `hashCode()` and/or `equals()` methods, those methods will be used for generating the hash value and comparing keys instead of the default hashing algorithm. This allows for custom hash implementations for complex key types.
+**NOTE:** If a key is an instance of a class that provides a `hashCode()` and/or `equals()` methods, those methods will be used for generating the hash value and comparing keys instead of the default hashing algorithm. This allows for custom hash implementations for complex key types. `hashCode()` may return any number, including negative, fractional or `NaN` values; it is mapped to a valid bucket.
 
 
 ## Constructor
-`constructor(capacity: number = 4096)` - Creates a new hash table with the specified capacity.
+`constructor(capacity: number = 4096)` - Creates a new hash table with the specified capacity. A fractional capacity is rounded down; a capacity below 1 falls back to the default of 4096.
 
 ## Methods
 `insert(key: K, value: V)` - Inserts or updates a key-value pair in the hash table.  
@@ -626,7 +626,7 @@ A matrix implementation in TypeScript that provides operations for matrix manipu
 `forEach(fn: (value: T, row: number, col: number) => void): void` - Executes the function for each element in the matrix.  
 `swapRows(row1: number, row2: number): void` - Swaps the positions of two rows in the matrix.  
 `swapColumns(col1: number, col2: number): void` - Swaps the positions of two columns in the matrix.  
-`submatrix(startRow: number, startCol: number, endRow: number, endCol: number): Matrix<T>` - Extracts a submatrix from the given bounds.  
+`submatrix(startRow: number, startCol: number, endRow: number, endCol: number): Matrix<T>` - Extracts a submatrix from the given bounds (inclusive). Throws an `Invalid submatrix bounds` error if a corner is outside the matrix or the end row or column comes before the start.  
 `insertMatrix(other: Matrix<T>, startRow: number, startCol: number): void` - Inserts another matrix into this matrix at the specified position.  
 `getDiagonal(): T[]` - Returns the diagonal elements of the matrix as an array.  
 `setDiagonal(values: T[]): void` - Sets the diagonal elements of the matrix from the given array.  
@@ -635,7 +635,7 @@ A matrix implementation in TypeScript that provides operations for matrix manipu
 `isSymmetric(): boolean` - Checks if the matrix is symmetric (equal to its transpose).  
 `scalarMultiply(scalar: number): Matrix<T>` - Multiplies each element in the matrix by a scalar value.  
 `subtract(other: Matrix<T>): Matrix<T>` - Subtracts another matrix from this matrix and returns the result.  
-`equals(other: Matrix<T>): boolean` - Checks if this matrix is equal to another matrix.  
+`equals(other: Matrix<T>): boolean` - Checks if this matrix is equal to another matrix. Returns false if the other value is null, undefined or not a matrix.  
 `isEmpty(): boolean` - Checks if the matrix is empty.  
 `clear(): void` - Resets all elements in the matrix to undefined.  
 `size(): number` - Returns the total number of elements in the matrix (rows * columns).  

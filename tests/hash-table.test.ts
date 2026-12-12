@@ -194,6 +194,18 @@ describe('HashTable', () => {
       expect(negativeTable.get('test')).toBe(1);
     });
 
+    test('should round a fractional capacity down instead of throwing', () => {
+      expect(() => new HashTable<string, number>(10.5)).not.toThrow();
+      expect(() => new HashTable<string, number>(0.5)).not.toThrow();
+
+      const table = new HashTable<string, number>(10.5);
+      ['a', 'b', 'c'].forEach((key, i) => table.insert(key, i));
+      expect(table.get('b')).toBe(1);
+      let visited = 0;
+      table.forEach(() => visited++);
+      expect(visited).toBe(3);
+    });
+
     test('should handle large numbers of operations', () => {
       const largeTable = new HashTable<number, number>();
       const operations = 10000;
@@ -351,6 +363,60 @@ describe('HashTable', () => {
       table2.insert('c', 3);
 
       expect(table1.equals(table2)).toBe(true);
+    });
+  });
+
+  describe('Keys with negative, fractional or NaN hashCode()', () => {
+    class Key {
+      constructor(
+        readonly id: number,
+        private readonly hash: number
+      ) {}
+
+      hashCode(): number {
+        return this.hash;
+      }
+
+      equals(other: Key): boolean {
+        return other instanceof Key && other.id === this.id;
+      }
+    }
+
+    test.each([
+      ['negative', (id: number) => -id],
+      ['fractional', (id: number) => id + 0.5],
+      ['NaN', () => NaN],
+      ['infinite', (id: number) => (id % 2 === 0 ? Infinity : -Infinity)]
+    ])('should store, iterate, compare and remove entries (%s hash codes)', (_name, hashOf) => {
+      const ids = [1, 2, 3, 4, 5];
+      const table = new HashTable<Key, number>(16);
+      const same = new HashTable<Key, number>(16);
+      const different = new HashTable<Key, number>(16);
+      ids.forEach((id) => {
+        table.insert(new Key(id, hashOf(id)), id * 10);
+        same.insert(new Key(id, hashOf(id)), id * 10);
+        different.insert(new Key(id, hashOf(id)), id === 3 ? -1 : id * 10);
+      });
+
+      expect(table.size()).toBe(ids.length);
+      ids.forEach((id) => expect(table.get(new Key(id, hashOf(id)))).toBe(id * 10));
+
+      const visited: number[] = [];
+      table.forEach((key, value) => {
+        expect(value).toBe(key.id * 10);
+        visited.push(key.id);
+      });
+      expect(visited.sort()).toEqual(ids);
+
+      expect(table.equals(same)).toBe(true);
+      expect(table.equals(different)).toBe(false);
+
+      expect(table.remove(new Key(3, hashOf(3)))).toBe(true);
+      expect(table.get(new Key(3, hashOf(3)))).toBeUndefined();
+      expect(table.size()).toBe(ids.length - 1);
+      let count = 0;
+      table.forEach(() => count++);
+      expect(count).toBe(ids.length - 1);
     });
   });
 });

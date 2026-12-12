@@ -271,6 +271,15 @@ describe('Matrix', () => {
       expect(sub.get(1, 1)).toBe(5);
     });
 
+    it('should reject submatrix bounds where the end comes before the start', () => {
+      expect(() => matrix.submatrix(1, 1, 0, 0)).toThrow('Invalid submatrix bounds');
+      expect(() => matrix.submatrix(2, 2, 0, 0)).toThrow('Invalid submatrix bounds');
+      expect(() => matrix.submatrix(2, 0, 0, 2)).toThrow('Invalid submatrix bounds');
+      expect(() => matrix.submatrix(0, 2, 2, 0)).toThrow('Invalid submatrix bounds');
+      expect(() => matrix.submatrix(0, 0, 3, 3)).toThrow('Invalid submatrix bounds');
+      expect(matrix.submatrix(1, 1, 1, 1).rows()).toBe(1);
+    });
+
     it('should insert matrix correctly', () => {
       const small = new Matrix<number>(2, 2);
       small.fill(5);
@@ -304,6 +313,14 @@ describe('Matrix', () => {
 
       const different = new Matrix<number>(2, 3);
       expect(matrix.equals(different)).toBe(false);
+    });
+
+    it('should not be equal to null, undefined or a non-matrix', () => {
+      expect(matrix.equals(null as any)).toBe(false);
+      expect(matrix.equals(undefined as any)).toBe(false);
+      expect(matrix.equals({ rows: () => 3, columns: () => 3, get: () => undefined } as any)).toBe(
+        false
+      );
     });
 
     it('should resize matrix correctly', () => {

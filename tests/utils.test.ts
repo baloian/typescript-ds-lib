@@ -82,6 +82,46 @@ describe('Utils', () => {
       expect(Utils.equals(/\d+/, /\d+/)).toBe(true);
     });
 
+    test('should not consider arrays equal to objects with the same index keys', () => {
+      const pairs: [unknown, unknown][] = [
+        [[1, 2], { 0: 1, 1: 2 }],
+        [[], {}],
+        [['a'], { 0: 'a', length: 1 }]
+      ];
+      for (const [a, b] of pairs) {
+        expect(Utils.equals(a, b)).toBe(false);
+        expect(Utils.equals(b, a)).toBe(false);
+      }
+    });
+
+    test('should compare dates and regular expressions symmetrically', () => {
+      const pairs: [unknown, unknown][] = [
+        [new Date(0), {}],
+        [new Date('2023-01-01'), []],
+        [new Date('Invalid Date'), {}],
+        [/test/, {}],
+        [/test/, []],
+        [/test/, new Date(0)]
+      ];
+      for (const [a, b] of pairs) {
+        expect(Utils.equals(a, b)).toBe(false);
+        expect(Utils.equals(b, a)).toBe(false);
+      }
+      expect(Utils.equals(new Date(5), new Date(5))).toBe(true);
+      expect(Utils.equals(/x/g, /x/g)).toBe(true);
+    });
+
+    test('should still compare nested arrays and objects deeply', () => {
+      expect(Utils.equals({ a: [1, { b: [2, 3] }] }, { a: [1, { b: [2, 3] }] })).toBe(true);
+      expect(Utils.equals([{ a: 1 }, [2, [3]]], [{ a: 1 }, [2, [3]]])).toBe(true);
+      expect(Utils.equals({ a: [1, { b: [2, 3] }] }, { a: [1, { b: [2, 4] }] })).toBe(false);
+      expect(Utils.equals({ a: [1] }, { a: { 0: 1 } })).toBe(false);
+      expect(Utils.equals({ a: { 0: 1 } }, { a: [1] })).toBe(false);
+      expect(Utils.equals([[1, 2]], [{ 0: 1, 1: 2 }])).toBe(false);
+      expect(Utils.equals({ d: new Date(1) }, { d: new Date(1) })).toBe(true);
+      expect(Utils.equals({ d: new Date(1) }, { d: {} })).toBe(false);
+    });
+
     test('should handle special cases', () => {
       expect(Utils.equals(Symbol('test'), Symbol('test'))).toBe(false);
       expect(Utils.equals(BigInt(42), BigInt(42))).toBe(true);

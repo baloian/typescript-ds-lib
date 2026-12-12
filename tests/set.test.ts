@@ -230,6 +230,22 @@ describe('Set', () => {
     });
   });
 
+  describe('Clear', () => {
+    test('should keep the custom comparator after clear', () => {
+      const objectSet = new Set<{ id: number }>((a, b) => a.id < b.id);
+      objectSet.insert({ id: 1 });
+      objectSet.clear();
+      expect(objectSet.size()).toBe(0);
+
+      objectSet.insert({ id: 2 });
+      objectSet.insert({ id: 3 });
+      expect(objectSet.size()).toBe(2);
+      expect(objectSet.has({ id: 2 })).toBe(true);
+      expect(objectSet.has({ id: 3 })).toBe(true);
+      expect(objectSet.has({ id: 1 })).toBe(false);
+    });
+  });
+
   describe('Equality', () => {
     test('should consider empty sets equal', () => {
       const set1 = new Set<number>();

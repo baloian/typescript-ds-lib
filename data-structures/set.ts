@@ -61,7 +61,7 @@ export class Set<T> extends BaseCollection<T> implements Set<T> {
    * Removes all elements from the set.
    */
   clear(): void {
-    this.tree = new BinarySearchTree<T>();
+    this.tree.clear();
   }
 
   /**

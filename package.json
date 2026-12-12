@@ -13,14 +13,13 @@
   ],
   "scripts": {
     "build": "rm -rf dist && tsc",
-    "format": "prettier --write \"lib/**/*.ts\" \"tests/**/*.ts\"",
+    "format": "prettier --write \"data-structures/**/*.ts\" \"algorithms/**/*.ts\" \"types/**/*.ts\" index.ts \"tests/**/*.ts\"",
     "prepare": "npm run build",
-    "test": "rm -rf dist && tsc && jest",
-    "benchmark": "ts-node benchmarks/run.ts"
+    "test": "rm -rf dist && tsc && jest"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/baloian/typescript-ds.git"
+    "url": "https://github.com/baloian/typescript-ds-lib.git"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",

@@ -50,13 +50,16 @@ export class LinkedListGraph<V, W = number> extends BaseGraph<V, W> {
     const list = this.adjacencyLists.get(from);
     if (!list) return undefined;
 
-    for (let i = 0; i < list.size(); i++) {
-      const edge = list.get(i);
-      if (edge && edge.vertex === to) {
-        return edge.weight;
+    // Walk the list once: list.get(i) starts from the head every time.
+    let found = false;
+    let weight: W | undefined = undefined;
+    list.forEach((edge) => {
+      if (!found && edge.vertex === to) {
+        found = true;
+        weight = edge.weight;
       }
-    }
-    return undefined;
+    });
+    return weight;
   }
 
   protected onHasEdge(from: V, to: V): boolean {

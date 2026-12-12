@@ -64,7 +64,7 @@ console.log(bst.max());     // 15
 
 
 # Deque
-A double-ended queue (Deque) implementation in TypeScript that allows insertion and deletion of elements from both ends of the queue.
+A double-ended queue (Deque) implementation in TypeScript that allows insertion and deletion of elements from both ends of the queue. It is backed by a doubly linked list, so pushing, popping and reading at either end take O(1) time.
 
 ## Constructor
 `constructor()` - Creates a new deque.

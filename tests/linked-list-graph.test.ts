@@ -106,4 +106,30 @@ describe('LinkedListGraph', () => {
       expect(graph.getEdgeWeight('C', 'A')).toBe(3);
     });
   });
+
+  describe('high-degree vertices', () => {
+    test('should look up every edge of a star graph', () => {
+      const leaves = 2000;
+      for (let i = 0; i < leaves; i++) {
+        graph.addEdge('hub', `leaf${i}`, i);
+      }
+      expect(graph.edgeCount()).toBe(leaves);
+
+      for (let i = 0; i < leaves; i++) {
+        expect(graph.hasEdge('hub', `leaf${i}`)).toBe(true);
+        expect(graph.getEdgeWeight('hub', `leaf${i}`)).toBe(i);
+        expect(graph.hasEdge(`leaf${i}`, 'hub')).toBe(false);
+      }
+      expect(graph.getEdgeWeight('hub', 'missing')).toBeUndefined();
+
+      const other = new LinkedListGraph<string>();
+      for (let i = leaves - 1; i >= 0; i--) {
+        other.addEdge('hub', `leaf${i}`, i);
+      }
+      expect(graph.equals(other)).toBe(true);
+
+      other.addEdge('hub', 'leaf7', -1);
+      expect(graph.equals(other)).toBe(false);
+    });
+  });
 });

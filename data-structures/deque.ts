@@ -1,4 +1,4 @@
-import { LinkedList } from './linked-list';
+import { DoublyLinkedList } from './doubly-linked-list';
 import { BaseCollection } from './base-collection';
 
 export interface Deque<T> {
@@ -11,11 +11,12 @@ export interface Deque<T> {
 }
 
 export class Deque<T> extends BaseCollection<T> implements Deque<T> {
-  private items: LinkedList<T>;
+  // A doubly linked list gives O(1) insertion and removal at both ends.
+  private items: DoublyLinkedList<T>;
 
   constructor() {
     super();
-    this.items = new LinkedList<T>();
+    this.items = new DoublyLinkedList<T>();
   }
 
   /**
@@ -50,14 +51,14 @@ export class Deque<T> extends BaseCollection<T> implements Deque<T> {
    * Returns the front element without removing it, or undefined if deque is empty
    */
   front(): T | undefined {
-    return this.items.get(0);
+    return this.items.front();
   }
 
   /**
    * Returns the back element without removing it, or undefined if deque is empty
    */
   back(): T | undefined {
-    return this.items.get(this.items.size() - 1);
+    return this.items.back();
   }
 
   /**

@@ -617,7 +617,7 @@ A matrix implementation in TypeScript that provides operations for matrix manipu
 `forEach(fn: (value: T, row: number, col: number) => void): void` - Executes the function for each element in the matrix.  
 `swapRows(row1: number, row2: number): void` - Swaps the positions of two rows in the matrix.  
 `swapColumns(col1: number, col2: number): void` - Swaps the positions of two columns in the matrix.  
-`submatrix(startRow: number, startCol: number, endRow: number, endCol: number): Matrix<T>` - Extracts a submatrix from the given bounds.  
+`submatrix(startRow: number, startCol: number, endRow: number, endCol: number): Matrix<T>` - Extracts a submatrix from the given bounds (inclusive). Throws an `Invalid submatrix bounds` error if a corner is outside the matrix or the end row or column comes before the start.  
 `insertMatrix(other: Matrix<T>, startRow: number, startCol: number): void` - Inserts another matrix into this matrix at the specified position.  
 `getDiagonal(): T[]` - Returns the diagonal elements of the matrix as an array.  
 `setDiagonal(values: T[]): void` - Sets the diagonal elements of the matrix from the given array.  
@@ -626,7 +626,7 @@ A matrix implementation in TypeScript that provides operations for matrix manipu
 `isSymmetric(): boolean` - Checks if the matrix is symmetric (equal to its transpose).  
 `scalarMultiply(scalar: number): Matrix<T>` - Multiplies each element in the matrix by a scalar value.  
 `subtract(other: Matrix<T>): Matrix<T>` - Subtracts another matrix from this matrix and returns the result.  
-`equals(other: Matrix<T>): boolean` - Checks if this matrix is equal to another matrix.  
+`equals(other: Matrix<T>): boolean` - Checks if this matrix is equal to another matrix. Returns false if the other value is null, undefined or not a matrix.  
 `isEmpty(): boolean` - Checks if the matrix is empty.  
 `clear(): void` - Resets all elements in the matrix to undefined.  
 `size(): number` - Returns the total number of elements in the matrix (rows * columns).  

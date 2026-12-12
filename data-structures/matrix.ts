@@ -273,6 +273,7 @@ export class Matrix<T> extends BaseCollection<T> implements Matrix<T> {
    * Checks if this matrix equals another matrix.
    */
   equals(other: Matrix<T>): boolean {
+    if (!other || !(other instanceof Matrix)) return false;
     if (this.numRows !== other.rows() || this.numCols !== other.columns()) {
       return false;
     }
@@ -348,7 +349,12 @@ export class Matrix<T> extends BaseCollection<T> implements Matrix<T> {
    * Extracts a submatrix from this matrix.
    */
   submatrix(startRow: number, startCol: number, endRow: number, endCol: number): Matrix<T> {
-    if (!this.isValidPosition(startRow, startCol) || !this.isValidPosition(endRow, endCol)) {
+    if (
+      !this.isValidPosition(startRow, startCol) ||
+      !this.isValidPosition(endRow, endCol) ||
+      endRow < startRow ||
+      endCol < startCol
+    ) {
       throw new Error('Invalid submatrix bounds');
     }
     const rows = endRow - startRow + 1;

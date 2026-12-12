@@ -54,11 +54,22 @@ export class HashUtils {
     return hash >>> 0;
   }
 
+  /**
+   * Maps a numeric hash code to a valid bucket index in [0, capacity). Negative and
+   * fractional values are normalized; NaN and infinite values are hashed as strings.
+   */
+  private static numberToIndex(hashValue: number, capacity: number): number {
+    if (!Number.isFinite(hashValue)) {
+      return HashUtils.djb2aHash(String(hashValue)) % capacity;
+    }
+    return ((Math.trunc(hashValue) % capacity) + capacity) % capacity;
+  }
+
   static hash<K>(key: K, capacity: number): number {
     if (key && typeof (key as any).hashCode === 'function') {
       const hashValue = (key as any).hashCode();
       return typeof hashValue === 'number'
-        ? hashValue % capacity
+        ? HashUtils.numberToIndex(hashValue, capacity)
         : HashUtils.djb2aHash(String(hashValue)) % capacity;
     }
     if (typeof key === 'number' && Number.isSafeInteger(key)) {

@@ -183,11 +183,11 @@ denseGraph.addEdge('B', 'C', 3);
 # Hash Table
 A hash table implementation in TypeScript that provides efficient key-value pair storage and retrieval using a hash function for indexing.
 
-**NOTE:** If a key is an instance of a class that provides a `hashCode()` and/or `equals()` methods, those methods will be used for generating the hash value and comparing keys instead of the default hashing algorithm. This allows for custom hash implementations for complex key types.
+**NOTE:** If a key is an instance of a class that provides a `hashCode()` and/or `equals()` methods, those methods will be used for generating the hash value and comparing keys instead of the default hashing algorithm. This allows for custom hash implementations for complex key types. `hashCode()` may return any number, including negative, fractional or `NaN` values; it is mapped to a valid bucket.
 
 
 ## Constructor
-`constructor(capacity: number = 4096)` - Creates a new hash table with the specified capacity.
+`constructor(capacity: number = 4096)` - Creates a new hash table with the specified capacity. A fractional capacity is rounded down; a capacity below 1 falls back to the default of 4096.
 
 ## Methods
 `insert(key: K, value: V)` - Inserts or updates a key-value pair in the hash table.  

@@ -27,7 +27,41 @@ describe('HashUtils', () => {
       const objWithNegativeHash = {
         hashCode: () => -10
       };
-      expect(HashUtils.hash(objWithNegativeHash, 100)).toBe(-10);
+      expect(HashUtils.hash(objWithNegativeHash, 100)).toBe(90);
+    });
+
+    test('should map any numeric hashCode to an integer index in [0, capacity)', () => {
+      const withHash = (h: number) => ({ hashCode: () => h });
+      const capacity = 10;
+      const hashCodes = [
+        -3,
+        -10,
+        -11,
+        -0,
+        2.7,
+        -2.5,
+        0.5,
+        -0.5,
+        1e21,
+        -1e21,
+        NaN,
+        Infinity,
+        -Infinity,
+        Number.MAX_VALUE,
+        -Number.MAX_VALUE,
+        Number.MIN_SAFE_INTEGER
+      ];
+      for (const h of hashCodes) {
+        const index = HashUtils.hash(withHash(h), capacity);
+        expect(Number.isInteger(index)).toBe(true);
+        expect(index).toBeGreaterThanOrEqual(0);
+        expect(index).toBeLessThan(capacity);
+        // The same hash code always maps to the same index.
+        expect(HashUtils.hash(withHash(h), capacity)).toBe(index);
+      }
+      expect(HashUtils.hash(withHash(-3), capacity)).toBe(7);
+      expect(HashUtils.hash(withHash(2.7), capacity)).toBe(2);
+      expect(HashUtils.hash(withHash(-2.5), capacity)).toBe(8);
     });
 
     test('should handle objects without hashCode method', () => {

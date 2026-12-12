@@ -28,8 +28,9 @@ export class HashTable<K, V> extends BaseCollection<V> implements HashTable<K, V
 
   constructor(capacity: number = 4096) {
     super();
-    // Handle negative or zero capacity by using default capacity
-    this.capacity = capacity <= 0 ? 4096 : capacity;
+    // Use an integer capacity; fall back to the default capacity if it is less than 1.
+    const integerCapacity: number = Math.floor(capacity);
+    this.capacity = integerCapacity >= 1 ? integerCapacity : 4096;
     this.table = new Array(this.capacity).fill(null);
     this.count = 0;
   }

@@ -329,3 +329,31 @@ describe('Set', () => {
     });
   });
 });
+
+describe('Set with sorted input', () => {
+  test('should iterate, compare and remove elements without overflowing the stack', () => {
+    // Descending input turns the underlying unbalanced tree into a chain of depth N.
+    const N = 20000;
+    const ascending: number[] = Array.from({ length: N }, (_, i) => i);
+    const descending: number[] = [...ascending].reverse();
+    const set1 = new Set<number>();
+    const set2 = new Set<number>();
+    set1.insertList(descending);
+    set2.insertList(descending);
+
+    const visited: number[] = [];
+    set1.forEach((value) => visited.push(value));
+    expect(visited).toEqual(ascending);
+    expect(set1.equals(set2)).toBe(true);
+
+    set1.remove(N - 1);
+    set1.remove(0);
+    set1.remove(N / 2);
+    expect(set1.size()).toBe(N - 3);
+    expect(set1.has(N - 1)).toBe(false);
+    expect(set1.has(0)).toBe(false);
+    expect(set1.has(N / 2)).toBe(false);
+    expect(set1.has(N / 2 + 1)).toBe(true);
+    expect(set1.equals(set2)).toBe(false);
+  });
+});

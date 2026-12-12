@@ -112,42 +112,53 @@ export class BinarySearchTree<T> extends BaseCollection<T> implements BinarySear
    * Removes a value from the BST if it exists
    */
   remove(value: T): void {
-    this.root = this.removeNode(this.root, value);
-  }
-
-  private removeNode(node: TreeNode<T> | null, value: T): TreeNode<T> | null {
-    if (node === null) return null;
-    if (this.comparator(value, node.value)) {
-      node.left = this.removeNode(node.left, value);
-      return node;
-    } else if (this.comparator(node.value, value)) {
-      node.right = this.removeNode(node.right, value);
-      return node;
-    } else {
-      // Node to delete found
-      this.nodeCount--;
-      // Case 1: Leaf node
-      if (node.left === null && node.right === null) {
-        return null;
+    // Find the node and its parent with a loop, so that degenerate (list-shaped) trees
+    // cannot overflow the call stack.
+    let parent: TreeNode<T> | null = null;
+    let node: TreeNode<T> | null = this.root;
+    while (node !== null) {
+      if (this.comparator(value, node.value)) {
+        parent = node;
+        node = node.left;
+      } else if (this.comparator(node.value, value)) {
+        parent = node;
+        node = node.right;
+      } else {
+        break;
       }
-      // Case 2: Node with one child
-      if (node.left === null) return node.right;
-      if (node.right === null) return node.left;
-      // Case 3: Node with two children
-      const minNode = this.findMin(node.right);
-      node.value = minNode.value;
-      node.right = this.removeNode(node.right, minNode.value);
-      this.nodeCount++; // Increment back since the recursive call decremented
-      return node;
     }
+    if (node === null) return;
+    this.removeNode(node, parent);
+    this.nodeCount--;
   }
 
-  private findMin(node: TreeNode<T>): TreeNode<T> {
-    let current = node;
-    while (current.left !== null) {
-      current = current.left;
+  /**
+   * Unlinks the given node from the tree. The parent is null when the node is the root.
+   */
+  private removeNode(node: TreeNode<T>, parent: TreeNode<T> | null): void {
+    if (node.left !== null && node.right !== null) {
+      // Node with two children: copy the value of its in-order successor (the minimum of
+      // the right subtree) into it, then unlink the successor, which has no left child.
+      let successorParent: TreeNode<T> = node;
+      let successor: TreeNode<T> = node.right;
+      while (successor.left !== null) {
+        successorParent = successor;
+        successor = successor.left;
+      }
+      node.value = successor.value;
+      node = successor;
+      parent = successorParent;
     }
-    return current;
+
+    // The node now has at most one child, which takes its place.
+    const child: TreeNode<T> | null = node.left !== null ? node.left : node.right;
+    if (parent === null) {
+      this.root = child;
+    } else if (parent.left === node) {
+      parent.left = child;
+    } else {
+      parent.right = child;
+    }
   }
 
   private isEqual(a: T, b: T): boolean {
@@ -194,16 +205,35 @@ export class BinarySearchTree<T> extends BaseCollection<T> implements BinarySear
 
   private preorderTraversal(node: TreeNode<T> | null, callback: (element: T) => void): void {
     if (node === null) return;
-    callback(node.value);
-    this.preorderTraversal(node.left, callback);
-    this.preorderTraversal(node.right, callback);
+    const stack: TreeNode<T>[] = [node];
+    while (stack.length > 0) {
+      const current: TreeNode<T> = stack.pop()!;
+      callback(current.value);
+      // Push the right child first so that the left subtree is visited first.
+      if (current.right !== null) stack.push(current.right);
+      if (current.left !== null) stack.push(current.left);
+    }
   }
 
   private postorderTraversal(node: TreeNode<T> | null, callback: (element: T) => void): void {
-    if (node === null) return;
-    this.postorderTraversal(node.left, callback);
-    this.postorderTraversal(node.right, callback);
-    callback(node.value);
+    const stack: TreeNode<T>[] = [];
+    let current: TreeNode<T> | null = node;
+    let lastVisited: TreeNode<T> | null = null;
+    while (current !== null || stack.length > 0) {
+      if (current !== null) {
+        stack.push(current);
+        current = current.left;
+      } else {
+        const top: TreeNode<T> = stack[stack.length - 1];
+        if (top.right !== null && top.right !== lastVisited) {
+          // Visit the right subtree before the node itself.
+          current = top.right;
+        } else {
+          callback(top.value);
+          lastVisited = stack.pop()!;
+        }
+      }
+    }
   }
 
   /**

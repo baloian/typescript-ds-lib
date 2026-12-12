@@ -149,7 +149,7 @@ Two types of graphs are supported:
 
 ## Methods
 `addVertex(vertex: V)` - Adds a new vertex to the graph.  
-`removeVertex(vertex: V)` - Removes a vertex from the graph.  
+`removeVertex(vertex: V)` - Removes a vertex from the graph, together with all edges to and from it. The remaining vertices and edges are unaffected.  
 `addEdge(from: V, to: V, weight: W = 1 as W)` - Adds a new edge between two vertices with the specified weight.  
 `removeEdge(from: V, to: V)` - Removes an edge between two vertices.  
 `getNeighbors(vertex: V)` - Gets all neighbors of a vertex. Returns an empty array if the vertex doesn't exist.  
@@ -162,6 +162,7 @@ Two types of graphs are supported:
 `clear()` - Clears all vertices and edges from the graph.  
 `size()` - Returns the number of vertices in the graph.  
 `isEmpty()` - Checks if the graph has no vertices.  
+`equals(other: BaseGraph<V, W>): boolean` - Checks if this graph has the same vertices and the same edges with the same weights as another graph. A `MatrixGraph` and a `LinkedListGraph` can be compared with each other.  
 
 
 ### Example Usage
@@ -177,6 +178,12 @@ sparseGraph.addEdge('B', 'C', 3);
 const denseGraph = new MatrixGraph<string, number>();
 denseGraph.addEdge('A', 'B', 5);
 denseGraph.addEdge('B', 'C', 3);
+
+denseGraph.removeVertex('A');                    // also removes the edge A -> B
+denseGraph.addEdge('D', 'B', 4);
+console.log(denseGraph.getEdgeWeight('D', 'B')); // 4
+console.log(denseGraph.getNeighbors('B'));       // ['C']
+console.log(denseGraph.edgeCount());             // 2
 ```
 
 

@@ -14,16 +14,28 @@ export class Utils {
       return key1 === key2 || (isNaN(key1 as number) && isNaN(key2 as number));
     }
 
-    // Handle special object types
-    if (key1 instanceof Date) {
+    // Handle special object types. A Date or RegExp is only equal to a value of the same type,
+    // whichever argument it is.
+    if (key1 instanceof Date || key2 instanceof Date) {
       return (
+        key1 instanceof Date &&
         key2 instanceof Date &&
         (key1.getTime() === key2.getTime() || (isNaN(key1.getTime()) && isNaN(key2.getTime())))
       );
     }
 
-    if (key1 instanceof RegExp) {
-      return key2 instanceof RegExp && key1.toString() === key2.toString();
+    if (key1 instanceof RegExp || key2 instanceof RegExp) {
+      return key1 instanceof RegExp && key2 instanceof RegExp && key1.toString() === key2.toString();
+    }
+
+    // Handle arrays before plain objects, because typeof [] is 'object'. An array is only equal
+    // to another array of the same length with equal elements.
+    if (Array.isArray(key1) || Array.isArray(key2)) {
+      if (!Array.isArray(key1) || !Array.isArray(key2) || key1.length !== key2.length) return false;
+      for (let i = 0; i < key1.length; i++) {
+        if (!Utils.equals(key1[i], key2[i])) return false;
+      }
+      return true;
     }
 
     // Handle plain objects
@@ -34,14 +46,6 @@ export class Utils {
         keys1.length === keys2.length &&
         keys1.every((k) => k in key2 && Utils.equals((key1 as any)[k], (key2 as any)[k]))
       );
-    }
-
-    if (Array.isArray(key1)) {
-      if (!Array.isArray(key2) || key1.length !== key2.length) return false;
-      for (let i = 0; i < key1.length; i++) {
-        if (!Utils.equals(key1[i], key2[i])) return false;
-      }
-      return true;
     }
     return false;
   }

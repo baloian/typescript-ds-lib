@@ -254,6 +254,30 @@ describe('Map', () => {
       expect(map1.equals(map2)).toBe(false);
     });
 
+    test('should consider maps with the same entries inserted in different orders equal', () => {
+      const map1 = new Map<number, string>();
+      const map2 = new Map<number, string>();
+
+      [1, 2, 3, 4, 5, 6, 7, 8].forEach((key) => map1.insert(key, `v${key}`));
+      [8, 7, 6, 5, 4, 3, 2, 1].forEach((key) => map2.insert(key, `v${key}`));
+
+      expect(map1.equals(map2)).toBe(true);
+      expect(map2.equals(map1)).toBe(true);
+    });
+
+    test('should consider maps with different entries of the same size unequal', () => {
+      const map1 = new Map<number, string>();
+      const map2 = new Map<number, string>();
+      const map3 = new Map<number, string>();
+
+      [1, 2, 3, 4, 5, 6, 7, 8].forEach((key) => map1.insert(key, `v${key}`));
+      [8, 7, 6, 5, 4, 3, 2, 9].forEach((key) => map2.insert(key, `v${key}`));
+      [8, 7, 6, 5, 4, 3, 2, 1].forEach((key) => map3.insert(key, key === 4 ? 'other' : `v${key}`));
+
+      expect(map1.equals(map2)).toBe(false);
+      expect(map1.equals(map3)).toBe(false);
+    });
+
     test('should handle comparison with null/undefined', () => {
       const map1 = new Map<string, number>();
       map1.insert('a', 1);

@@ -205,6 +205,39 @@ describe('RedBlackTree', () => {
   });
 
   describe('Equality', () => {
+    test('should consider trees with the same entries inserted in different orders equal', () => {
+      const tree1 = new RedBlackTree<number, number>();
+      const tree2 = new RedBlackTree<number, number>();
+
+      [1, 2, 3, 4, 5, 6, 7, 8].forEach((k) => tree1.insert(k, k * 10));
+      [5, 1, 8, 3, 7, 2, 6, 4].forEach((k) => tree2.insert(k, k * 10));
+
+      expect(tree1.equals(tree2)).toBe(true);
+      expect(tree2.equals(tree1)).toBe(true);
+    });
+
+    test('should compare values deeply when entries were inserted in different orders', () => {
+      const tree1 = new RedBlackTree<number, { list: number[] }>();
+      const tree2 = new RedBlackTree<number, { list: number[] }>();
+
+      [1, 2, 3, 4, 5, 6, 7, 8].forEach((k) => tree1.insert(k, { list: [k] }));
+      [8, 7, 6, 5, 4, 3, 2, 1].forEach((k) => tree2.insert(k, { list: [k] }));
+      expect(tree1.equals(tree2)).toBe(true);
+
+      tree2.insert(4, { list: [40] });
+      expect(tree1.equals(tree2)).toBe(false);
+    });
+
+    test('should consider trees with different keys of the same size unequal', () => {
+      const tree1 = new RedBlackTree<number, number>();
+      const tree2 = new RedBlackTree<number, number>();
+
+      [1, 2, 3, 4, 5, 6, 7, 8].forEach((k) => tree1.insert(k, k));
+      [9, 8, 7, 6, 5, 4, 3, 2].forEach((k) => tree2.insert(k, k));
+
+      expect(tree1.equals(tree2)).toBe(false);
+    });
+
     test('should consider empty trees equal', () => {
       const tree1 = new RedBlackTree<number, number>();
       const tree2 = new RedBlackTree<number, number>();

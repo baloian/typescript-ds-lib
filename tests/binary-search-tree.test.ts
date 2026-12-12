@@ -262,6 +262,30 @@ describe('BinarySearchTree', () => {
       expect(bst1.equals(bst2)).toBe(false);
     });
 
+    test('should consider trees with the same values in different shapes equal', () => {
+      const bst1 = new BinarySearchTree<number>();
+      const bst2 = new BinarySearchTree<number>();
+      const bst3 = new BinarySearchTree<number>();
+
+      [1, 2, 3].forEach((val) => bst1.insert(val));
+      [3, 2, 1].forEach((val) => bst2.insert(val));
+      [2, 1, 3].forEach((val) => bst3.insert(val));
+
+      expect(bst1.equals(bst2)).toBe(true);
+      expect(bst2.equals(bst3)).toBe(true);
+      expect(bst3.equals(bst1)).toBe(true);
+    });
+
+    test('should consider trees with different values of the same size unequal', () => {
+      const bst1 = new BinarySearchTree<number>();
+      const bst2 = new BinarySearchTree<number>();
+
+      [5, 3, 7, 1].forEach((val) => bst1.insert(val));
+      [1, 7, 3, 6].forEach((val) => bst2.insert(val));
+
+      expect(bst1.equals(bst2)).toBe(false);
+    });
+
     test('should work with custom comparator', () => {
       const bst1 = new BinarySearchTree<string>((a, b) => a.length < b.length);
       const bst2 = new BinarySearchTree<string>((a, b) => a.length < b.length);
@@ -373,5 +397,78 @@ describe('BinarySearchTree', () => {
       bst.forEach((value) => newInOrder.push(value));
       expect(newInOrder).toEqual([1, 3, 7, 10, 13, 17]);
     });
+  });
+});
+
+describe('BinarySearchTree with sorted input', () => {
+  // Sorted input turns the unbalanced tree into a chain of this depth. Building such a tree
+  // is quadratic, so the two trees are built once and shared by the tests below.
+  const N = 20000;
+  const ascending: number[] = Array.from({ length: N }, (_, i) => i);
+  const descending: number[] = [...ascending].reverse();
+
+  const collect = (
+    tree: BinarySearchTree<number>,
+    traversal: 'inorder' | 'preorder' | 'postorder'
+  ): number[] => {
+    const result: number[] = [];
+    tree.forEach((value) => result.push(value), traversal);
+    return result;
+  };
+
+  const rightChain = new BinarySearchTree<number>();
+  const leftChain = new BinarySearchTree<number>();
+
+  beforeAll(() => {
+    ascending.forEach((value) => rightChain.insert(value));
+    descending.forEach((value) => leftChain.insert(value));
+  });
+
+  test('should visit every element in order in all traversal modes', () => {
+    expect(collect(rightChain, 'inorder')).toEqual(ascending);
+    expect(collect(rightChain, 'preorder')).toEqual(ascending);
+    expect(collect(rightChain, 'postorder')).toEqual(descending);
+
+    expect(collect(leftChain, 'inorder')).toEqual(ascending);
+    expect(collect(leftChain, 'preorder')).toEqual(descending);
+    expect(collect(leftChain, 'postorder')).toEqual(ascending);
+  });
+
+  test('should compare two deep trees without throwing', () => {
+    expect(() => rightChain.equals(leftChain)).not.toThrow();
+    expect(rightChain.equals(leftChain)).toBe(true);
+    expect(leftChain.equals(rightChain)).toBe(true);
+  });
+
+  test('should not change the size when removing missing values', () => {
+    for (const tree of [rightChain, leftChain]) {
+      tree.remove(N);
+      tree.remove(-1);
+      tree.remove(N / 2 + 0.5);
+      expect(tree.size()).toBe(N);
+    }
+  });
+
+  // This test modifies the shared trees, so it must stay last in this block.
+  test('should remove the last, first and a middle element', () => {
+    const middle = N / 2;
+    const expected = ascending.filter((v) => v !== 0 && v !== middle && v !== N - 1);
+
+    for (const tree of [rightChain, leftChain]) {
+      tree.remove(N - 1);
+      tree.remove(0);
+      tree.remove(middle);
+
+      expect(tree.size()).toBe(N - 3);
+      expect(tree.find(N - 1)).toBe(false);
+      expect(tree.find(0)).toBe(false);
+      expect(tree.find(middle)).toBe(false);
+      expect(tree.find(middle - 1)).toBe(true);
+      expect(tree.find(middle + 1)).toBe(true);
+      expect(tree.min()).toBe(1);
+      expect(tree.max()).toBe(N - 2);
+      expect(collect(tree, 'inorder')).toEqual(expected);
+    }
+    expect(rightChain.equals(leftChain)).toBe(true);
   });
 });

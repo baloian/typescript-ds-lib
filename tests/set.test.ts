@@ -230,6 +230,22 @@ describe('Set', () => {
     });
   });
 
+  describe('Clear', () => {
+    test('should keep the custom comparator after clear', () => {
+      const objectSet = new Set<{ id: number }>((a, b) => a.id < b.id);
+      objectSet.insert({ id: 1 });
+      objectSet.clear();
+      expect(objectSet.size()).toBe(0);
+
+      objectSet.insert({ id: 2 });
+      objectSet.insert({ id: 3 });
+      expect(objectSet.size()).toBe(2);
+      expect(objectSet.has({ id: 2 })).toBe(true);
+      expect(objectSet.has({ id: 3 })).toBe(true);
+      expect(objectSet.has({ id: 1 })).toBe(false);
+    });
+  });
+
   describe('Equality', () => {
     test('should consider empty sets equal', () => {
       const set1 = new Set<number>();
@@ -269,6 +285,37 @@ describe('Set', () => {
       expect(set1.equals(set2)).toBe(false);
     });
 
+    test('should consider sets with the same elements inserted in different orders equal', () => {
+      const set1 = new Set<number>();
+      const set2 = new Set<number>();
+
+      [1, 2, 3].forEach((n) => set1.insert(n));
+      [3, 2, 1].forEach((n) => set2.insert(n));
+
+      expect(set1.equals(set2)).toBe(true);
+      expect(set2.equals(set1)).toBe(true);
+    });
+
+    test('should consider sets with different elements of the same size unequal', () => {
+      const set1 = new Set<number>();
+      const set2 = new Set<number>();
+
+      [1, 2, 3].forEach((n) => set1.insert(n));
+      [4, 3, 2].forEach((n) => set2.insert(n));
+
+      expect(set1.equals(set2)).toBe(false);
+    });
+
+    test('should compare elements with the custom comparator', () => {
+      const set1 = new Set<{ id: number }>((a, b) => a.id < b.id);
+      const set2 = new Set<{ id: number }>((a, b) => a.id < b.id);
+
+      [1, 2, 3].forEach((id) => set1.insert({ id }));
+      [2, 3, 1].forEach((id) => set2.insert({ id }));
+
+      expect(set1.equals(set2)).toBe(true);
+    });
+
     test('should handle equality with custom comparators', () => {
       const set1 = new Set<number>((a, b) => a > b);
       const set2 = new Set<number>((a, b) => a > b);
@@ -280,5 +327,33 @@ describe('Set', () => {
 
       expect(set1.equals(set2)).toBe(true);
     });
+  });
+});
+
+describe('Set with sorted input', () => {
+  test('should iterate, compare and remove elements without overflowing the stack', () => {
+    // Descending input turns the underlying unbalanced tree into a chain of depth N.
+    const N = 20000;
+    const ascending: number[] = Array.from({ length: N }, (_, i) => i);
+    const descending: number[] = [...ascending].reverse();
+    const set1 = new Set<number>();
+    const set2 = new Set<number>();
+    set1.insertList(descending);
+    set2.insertList(descending);
+
+    const visited: number[] = [];
+    set1.forEach((value) => visited.push(value));
+    expect(visited).toEqual(ascending);
+    expect(set1.equals(set2)).toBe(true);
+
+    set1.remove(N - 1);
+    set1.remove(0);
+    set1.remove(N / 2);
+    expect(set1.size()).toBe(N - 3);
+    expect(set1.has(N - 1)).toBe(false);
+    expect(set1.has(0)).toBe(false);
+    expect(set1.has(N / 2)).toBe(false);
+    expect(set1.has(N / 2 + 1)).toBe(true);
+    expect(set1.equals(set2)).toBe(false);
   });
 });

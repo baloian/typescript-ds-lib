@@ -30,6 +30,8 @@ This library provides a collection of commonly used data structures and algorith
 # Binary Search Tree
 A binary search tree (BST) implementation in TypeScript that stores values in an ordered tree structure, with smaller values to the left and larger values to the right.
 
+The tree is not self-balancing: inserting values in sorted order produces a tree as deep as the number of values, so operations take O(n) time in the worst case. Traversal and removal are iterative and work at any depth.
+
 ## Constructor
 `constructor(comparator: Comparator<T> = (a: T, b: T) => a < b)` - Creates a new binary search tree with the given comparator.
 
@@ -43,7 +45,7 @@ A binary search tree (BST) implementation in TypeScript that stores values in an
 `isEmpty()` - Checks if the binary search tree is empty.  
 `clear()` - Removes all nodes from the binary search tree.  
 `size()` - Returns the total number of nodes in the binary search tree.  
-`equals(other: BinarySearchTree<T>): boolean` - Checks if this binary search tree is equal to another binary search tree.  
+`equals(other: BinarySearchTree<T>): boolean` - Checks if this binary search tree contains the same values as another binary search tree, compared with the comparator. The shape of the trees, which depends on insertion order, does not matter.  
 
 ### Example Usage
 ```typescript
@@ -340,7 +342,7 @@ A map implementation in TypeScript that maintains key-value pairs in sorted orde
 `isEmpty()` - Checks if the map is empty.  
 `clear()` - Removes all key-value pairs from the map.  
 `size()` - Returns the number of key-value pairs in the map.  
-`equals(other: Map<K, V>): boolean` - Checks if this map is equal to another map.  
+`equals(other: Map<K, V>): boolean` - Checks if this map contains the same key-value pairs as another map, regardless of insertion order. Keys are compared with the comparator and values are compared deeply.  
 
 ### Example Usage
 ```typescript
@@ -443,7 +445,7 @@ A self-balancing binary search tree (Red-Black key-value Tree) implementation in
 `isEmpty()` - Checks if the tree is empty.  
 `clear()` - Removes all nodes from the tree.  
 `size()` - Returns the total number of nodes in the tree.  
-`equals(other: RedBlackTree<K, V>): boolean` - Checks if this red-black tree is equal to another red-black tree.  
+`equals(other: RedBlackTree<K, V>): boolean` - Checks if this red-black tree contains the same key-value pairs as another red-black tree, regardless of insertion order. Keys are compared with the comparator and values are compared deeply.  
 
 ### Example Usage
 ```typescript
@@ -481,9 +483,9 @@ A set implementation in TypeScript that maintains a collection of unique element
 `has(value: T)` - Checks if an element exists in the set.  
 `forEach(callback: (element: T) => void)` - Executes a callback function for each element in the set.  
 `isEmpty()` - Checks if the set is empty.  
-`clear()` - Removes all elements from the set.  
+`clear()` - Removes all elements from the set. The comparator passed to the constructor is kept.  
 `size()` - Returns the number of elements in the set.  
-`equals(other: Set<T>): boolean` - Checks if this set is equal to another set.  
+`equals(other: Set<T>): boolean` - Checks if this set contains the same elements as another set, regardless of insertion order. Elements are compared with the comparator.  
 
 ### Example Usage
 ```typescript

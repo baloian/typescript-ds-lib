@@ -149,4 +149,56 @@ describe('Deque', () => {
       expect(deque1.equals(deque2)).toBe(false);
     });
   });
+
+  describe('Large and mixed workloads', () => {
+    test('should push and pop 100,000 elements at the back', () => {
+      const n = 100000;
+      for (let i = 0; i < n; i++) {
+        deque.pushBack(i);
+      }
+      expect(deque.size()).toBe(n);
+      expect(deque.front()).toBe(0);
+      expect(deque.back()).toBe(n - 1);
+
+      for (let i = n - 1; i >= 0; i--) {
+        expect(deque.popBack()).toBe(i);
+      }
+      expect(deque.size()).toBe(0);
+      expect(deque.isEmpty()).toBe(true);
+      expect(deque.popBack()).toBeUndefined();
+      expect(deque.back()).toBeUndefined();
+    });
+
+    test('should match an array model over random operations at both ends', () => {
+      // Deterministic linear congruential generator, so failures are reproducible.
+      let seed = 42;
+      const random = (): number => {
+        seed = (seed * 1103515245 + 12345) % 2147483648;
+        return seed / 2147483648;
+      };
+
+      const model: number[] = [];
+      for (let i = 0; i < 5000; i++) {
+        const action = random();
+        if (action < 0.3) {
+          deque.pushBack(i);
+          model.push(i);
+        } else if (action < 0.6) {
+          deque.pushFront(i);
+          model.unshift(i);
+        } else if (action < 0.8) {
+          expect(deque.popBack()).toBe(model.pop());
+        } else {
+          expect(deque.popFront()).toBe(model.shift());
+        }
+        expect(deque.size()).toBe(model.length);
+        expect(deque.front()).toBe(model[0]);
+        expect(deque.back()).toBe(model[model.length - 1]);
+      }
+
+      const other = new Deque<number>();
+      model.forEach((value) => other.pushBack(value));
+      expect(deque.equals(other)).toBe(true);
+    });
+  });
 });

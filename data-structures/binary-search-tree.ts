@@ -178,10 +178,18 @@ export class BinarySearchTree<T> extends BaseCollection<T> implements BinarySear
   }
 
   private inorderTraversal(node: TreeNode<T> | null, callback: (element: T) => void): void {
-    if (node === null) return;
-    this.inorderTraversal(node.left, callback);
-    callback(node.value);
-    this.inorderTraversal(node.right, callback);
+    // Iterative, so that degenerate (list-shaped) trees cannot overflow the call stack.
+    const stack: TreeNode<T>[] = [];
+    let current: TreeNode<T> | null = node;
+    while (current !== null || stack.length > 0) {
+      while (current !== null) {
+        stack.push(current);
+        current = current.left;
+      }
+      const next: TreeNode<T> = stack.pop()!;
+      callback(next.value);
+      current = next.right;
+    }
   }
 
   private preorderTraversal(node: TreeNode<T> | null, callback: (element: T) => void): void {
@@ -221,21 +229,21 @@ export class BinarySearchTree<T> extends BaseCollection<T> implements BinarySear
   }
 
   /**
-   * Checks if two BSTs are equal.
+   * Checks if two BSTs contain the same values, compared with this tree's comparator.
+   * The shape of the trees (which depends on insertion order) does not matter.
    */
   equals(other: BinarySearchTree<T>): boolean {
     if (!other || !(other instanceof BinarySearchTree)) return false;
     if (this.size() !== other.size()) return false;
-    return this.areTreesEqual(this.root, other.root);
-  }
 
-  private areTreesEqual(node1: TreeNode<T> | null, node2: TreeNode<T> | null): boolean {
-    if (node1 === null && node2 === null) return true;
-    if (node1 === null || node2 === null) return false;
-    return (
-      this.isEqual(node1.value, node2.value) &&
-      this.areTreesEqual(node1.left, node2.left) &&
-      this.areTreesEqual(node1.right, node2.right)
-    );
+    const thisValues: T[] = [];
+    const otherValues: T[] = [];
+    this.inorderTraversal(this.root, (value) => thisValues.push(value));
+    other.inorderTraversal(other.root, (value) => otherValues.push(value));
+
+    for (let i = 0; i < thisValues.length; i++) {
+      if (!this.isEqual(thisValues[i], otherValues[i])) return false;
+    }
+    return true;
   }
 }

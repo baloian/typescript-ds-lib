@@ -262,6 +262,30 @@ describe('BinarySearchTree', () => {
       expect(bst1.equals(bst2)).toBe(false);
     });
 
+    test('should consider trees with the same values in different shapes equal', () => {
+      const bst1 = new BinarySearchTree<number>();
+      const bst2 = new BinarySearchTree<number>();
+      const bst3 = new BinarySearchTree<number>();
+
+      [1, 2, 3].forEach((val) => bst1.insert(val));
+      [3, 2, 1].forEach((val) => bst2.insert(val));
+      [2, 1, 3].forEach((val) => bst3.insert(val));
+
+      expect(bst1.equals(bst2)).toBe(true);
+      expect(bst2.equals(bst3)).toBe(true);
+      expect(bst3.equals(bst1)).toBe(true);
+    });
+
+    test('should consider trees with different values of the same size unequal', () => {
+      const bst1 = new BinarySearchTree<number>();
+      const bst2 = new BinarySearchTree<number>();
+
+      [5, 3, 7, 1].forEach((val) => bst1.insert(val));
+      [1, 7, 3, 6].forEach((val) => bst2.insert(val));
+
+      expect(bst1.equals(bst2)).toBe(false);
+    });
+
     test('should work with custom comparator', () => {
       const bst1 = new BinarySearchTree<string>((a, b) => a.length < b.length);
       const bst2 = new BinarySearchTree<string>((a, b) => a.length < b.length);

@@ -285,6 +285,37 @@ describe('Set', () => {
       expect(set1.equals(set2)).toBe(false);
     });
 
+    test('should consider sets with the same elements inserted in different orders equal', () => {
+      const set1 = new Set<number>();
+      const set2 = new Set<number>();
+
+      [1, 2, 3].forEach((n) => set1.insert(n));
+      [3, 2, 1].forEach((n) => set2.insert(n));
+
+      expect(set1.equals(set2)).toBe(true);
+      expect(set2.equals(set1)).toBe(true);
+    });
+
+    test('should consider sets with different elements of the same size unequal', () => {
+      const set1 = new Set<number>();
+      const set2 = new Set<number>();
+
+      [1, 2, 3].forEach((n) => set1.insert(n));
+      [4, 3, 2].forEach((n) => set2.insert(n));
+
+      expect(set1.equals(set2)).toBe(false);
+    });
+
+    test('should compare elements with the custom comparator', () => {
+      const set1 = new Set<{ id: number }>((a, b) => a.id < b.id);
+      const set2 = new Set<{ id: number }>((a, b) => a.id < b.id);
+
+      [1, 2, 3].forEach((id) => set1.insert({ id }));
+      [2, 3, 1].forEach((id) => set2.insert({ id }));
+
+      expect(set1.equals(set2)).toBe(true);
+    });
+
     test('should handle equality with custom comparators', () => {
       const set1 = new Set<number>((a, b) => a > b);
       const set2 = new Set<number>((a, b) => a > b);

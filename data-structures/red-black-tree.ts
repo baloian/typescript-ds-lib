@@ -337,10 +337,16 @@ export class RedBlackTree<K, V> extends BaseCollection<V> implements RedBlackTre
   }
 
   private inorderTraversal(node: RBNode<K, V> | null, callback: (key: K, value: V) => void): void {
-    if (node !== null) {
-      this.inorderTraversal(node.left, callback);
-      callback(node.key, node.value);
-      this.inorderTraversal(node.right, callback);
+    const stack: RBNode<K, V>[] = [];
+    let current: RBNode<K, V> | null = node;
+    while (current !== null || stack.length > 0) {
+      while (current !== null) {
+        stack.push(current);
+        current = current.left;
+      }
+      const next: RBNode<K, V> = stack.pop()!;
+      callback(next.key, next.value);
+      current = next.right;
     }
   }
 
@@ -349,19 +355,25 @@ export class RedBlackTree<K, V> extends BaseCollection<V> implements RedBlackTre
   }
 
   /**
-   * Checks if two red-black trees are equal.
+   * Checks if two red-black trees contain the same key-value pairs. Keys are compared with
+   * this tree's comparator and values with Utils.equals. The shape of the trees (which
+   * depends on insertion order) does not matter.
    * Returns false if comparing with null/undefined.
    */
   equals(other: RedBlackTree<K, V>): boolean {
     if (!other || !(other instanceof RedBlackTree)) return false;
     if (this.size() !== other.size()) return false;
-    return this.areTreesEqual(this.root, other.root);
-  }
 
-  private areTreesEqual(node1: RBNode<K, V> | null, node2: RBNode<K, V> | null): boolean {
-    if (node1 === null && node2 === null) return true;
-    if (node1 === null || node2 === null) return false;
-    if (!this.isEqual(node1.key, node2.key) || !Utils.equals(node1.value, node2.value)) return false;
-    return this.areTreesEqual(node1.left, node2.left) && this.areTreesEqual(node1.right, node2.right);
+    const thisEntries: [K, V][] = [];
+    const otherEntries: [K, V][] = [];
+    this.inorderTraversal(this.root, (key, value) => thisEntries.push([key, value]));
+    other.inorderTraversal(other.root, (key, value) => otherEntries.push([key, value]));
+
+    for (let i = 0; i < thisEntries.length; i++) {
+      const [thisKey, thisValue] = thisEntries[i];
+      const [otherKey, otherValue] = otherEntries[i];
+      if (!this.isEqual(thisKey, otherKey) || !Utils.equals(thisValue, otherValue)) return false;
+    }
+    return true;
   }
 }

@@ -51,8 +51,17 @@ export abstract class BaseGraph<V, W = number> extends BaseCollection<V> {
 
       // Remove from tracking collections
       this.vertices.delete(vertex);
-      this.indexToVertex.delete(vertexIndex);
       this.vertexToIndex.delete(vertex);
+
+      // Keep indices dense (0..n-1): shift down the vertices that followed the removed one,
+      // so indices always match positions in index-based storage such as an adjacency matrix.
+      this.indexToVertex.clear();
+      this.vertexToIndex.forEach((index, otherVertex) => {
+        const newIndex = index > vertexIndex ? index - 1 : index;
+        this.vertexToIndex.set(otherVertex, newIndex);
+        this.indexToVertex.set(newIndex, otherVertex);
+      });
+      this.nextVertexIndex = this.vertices.size;
 
       this.onVertexRemoved(vertex, vertexIndex);
     }
@@ -263,8 +272,10 @@ export abstract class BaseGraph<V, W = number> extends BaseCollection<V> {
 
   /**
    * Called when a vertex is removed from the graph.
+   * Vertex indices are kept dense (0..n-1): by the time this is called, the indices of the
+   * vertices that followed the removed one have already been shifted down by one.
    * @param vertex - The vertex that was removed
-   * @param vertexIndex - The index of the removed vertex
+   * @param vertexIndex - The index the removed vertex had before it was removed
    */
   protected abstract onVertexRemoved(vertex: V, vertexIndex: number): void;
 

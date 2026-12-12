@@ -205,14 +205,18 @@ export class RedBlackTree<K, V> extends BaseCollection<V> implements RedBlackTre
 
   private deleteNode(node: RBNode<K, V>): void {
     let x: RBNode<K, V> | null;
-    let y: RBNode<K, V> | null = node;
+    // Parent of x, tracked separately because x may be null (there is no NIL sentinel).
+    let xParent: RBNode<K, V> | null;
+    let y: RBNode<K, V> = node;
     let originalColor: Color = y.color;
 
     if (node.left === null) {
       x = node.right;
+      xParent = node.parent;
       this.transplant(node, node.right);
     } else if (node.right === null) {
       x = node.left;
+      xParent = node.parent;
       this.transplant(node, node.left);
     } else {
       y = this.findMinNode(node.right);
@@ -220,8 +224,10 @@ export class RedBlackTree<K, V> extends BaseCollection<V> implements RedBlackTre
       x = y.right;
 
       if (y.parent === node) {
+        xParent = y;
         if (x) x.parent = y;
       } else {
+        xParent = y.parent;
         this.transplant(y, y.right);
         y.right = node.right;
         y.right.parent = y;
@@ -233,8 +239,10 @@ export class RedBlackTree<K, V> extends BaseCollection<V> implements RedBlackTre
       y.color = node.color;
     }
 
-    if (originalColor === Color.BLACK && x) {
-      this.fixDelete(x);
+    // Removing a black node shortens the black height of its path, which must be fixed
+    // even when the replacement x is null (an empty leaf), not only when x is a real node.
+    if (originalColor === Color.BLACK) {
+      this.fixDelete(x, xParent);
     }
   }
 
@@ -251,71 +259,76 @@ export class RedBlackTree<K, V> extends BaseCollection<V> implements RedBlackTre
     }
   }
 
-  private fixDelete(x: RBNode<K, V>): void {
-    while (x !== this.root && x.color === Color.BLACK) {
-      if (x === x.parent!.left) {
-        let w = x.parent!.right!;
+  private isBlack(node: RBNode<K, V> | null): boolean {
+    return node === null || node.color === Color.BLACK;
+  }
+
+  private fixDelete(x: RBNode<K, V> | null, parent: RBNode<K, V> | null): void {
+    while (x !== this.root && this.isBlack(x) && parent !== null) {
+      if (x === parent.left) {
+        // The sibling exists: the path through x is one black node short.
+        let w: RBNode<K, V> = parent.right!;
 
         if (w.color === Color.RED) {
           w.color = Color.BLACK;
-          x.parent!.color = Color.RED;
-          this.rotateLeft(x.parent!);
-          w = x.parent!.right!;
+          parent.color = Color.RED;
+          this.rotateLeft(parent);
+          w = parent.right!;
         }
 
-        if (
-          (!w.left || w.left.color === Color.BLACK) &&
-          (!w.right || w.right.color === Color.BLACK)
-        ) {
+        if (this.isBlack(w.left) && this.isBlack(w.right)) {
           w.color = Color.RED;
-          x = x.parent!;
+          x = parent;
+          parent = x.parent;
         } else {
-          if (!w.right || w.right.color === Color.BLACK) {
-            if (w.left) w.left.color = Color.BLACK;
+          if (this.isBlack(w.right)) {
+            w.left!.color = Color.BLACK;
             w.color = Color.RED;
             this.rotateRight(w);
-            w = x.parent!.right!;
+            w = parent.right!;
           }
 
-          w.color = x.parent!.color;
-          x.parent!.color = Color.BLACK;
-          if (w.right) w.right.color = Color.BLACK;
-          this.rotateLeft(x.parent!);
-          x = this.root!;
+          w.color = parent.color;
+          parent.color = Color.BLACK;
+          w.right!.color = Color.BLACK;
+          this.rotateLeft(parent);
+          x = this.root;
+          parent = null;
         }
       } else {
-        let w = x.parent!.left!;
+        let w: RBNode<K, V> = parent.left!;
 
         if (w.color === Color.RED) {
           w.color = Color.BLACK;
-          x.parent!.color = Color.RED;
-          this.rotateRight(x.parent!);
-          w = x.parent!.left!;
+          parent.color = Color.RED;
+          this.rotateRight(parent);
+          w = parent.left!;
         }
 
-        if (
-          (!w.right || w.right.color === Color.BLACK) &&
-          (!w.left || w.left.color === Color.BLACK)
-        ) {
+        if (this.isBlack(w.right) && this.isBlack(w.left)) {
           w.color = Color.RED;
-          x = x.parent!;
+          x = parent;
+          parent = x.parent;
         } else {
-          if (!w.left || w.left.color === Color.BLACK) {
-            if (w.right) w.right.color = Color.BLACK;
+          if (this.isBlack(w.left)) {
+            w.right!.color = Color.BLACK;
             w.color = Color.RED;
             this.rotateLeft(w);
-            w = x.parent!.left!;
+            w = parent.left!;
           }
 
-          w.color = x.parent!.color;
-          x.parent!.color = Color.BLACK;
-          if (w.left) w.left.color = Color.BLACK;
-          this.rotateRight(x.parent!);
-          x = this.root!;
+          w.color = parent.color;
+          parent.color = Color.BLACK;
+          w.left!.color = Color.BLACK;
+          this.rotateRight(parent);
+          x = this.root;
+          parent = null;
         }
       }
     }
-    x.color = Color.BLACK;
+    if (x !== null) {
+      x.color = Color.BLACK;
+    }
   }
 
   isEmpty(): boolean {

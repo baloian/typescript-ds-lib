@@ -254,3 +254,145 @@ describe('RedBlackTree', () => {
     });
   });
 });
+
+describe('Red-black invariants', () => {
+  // Mirrors the internal Color enum of red-black-tree.ts (RED = 0, BLACK = 1).
+  const RED = 0;
+  const BLACK = 1;
+
+  interface InspectableNode {
+    key: number;
+    color: number;
+    left: InspectableNode | null;
+    right: InspectableNode | null;
+    parent: InspectableNode | null;
+  }
+
+  /**
+   * Checks every red-black property of the tree and returns its black height
+   * (the number of black nodes on any path from the root down to an empty leaf).
+   */
+  function assertValidRedBlackTree(tree: RedBlackTree<number, number>): number {
+    const root: InspectableNode | null = (tree as any).root;
+    if (root === null) {
+      expect(tree.size()).toBe(0);
+      return 0;
+    }
+    if (root.color !== BLACK) throw new Error('Root is not black');
+    if (root.parent !== null) throw new Error('Root has a parent');
+
+    let count = 0;
+    const check = (node: InspectableNode | null, min: number, max: number): number => {
+      if (node === null) return 0;
+      count++;
+      if (node.key <= min || node.key >= max) {
+        throw new Error(`BST ordering violated at key ${node.key}`);
+      }
+      for (const child of [node.left, node.right]) {
+        if (child === null) continue;
+        if (child.parent !== node) throw new Error(`Wrong parent link at key ${child.key}`);
+        if (node.color === RED && child.color === RED) {
+          throw new Error(`Red node ${node.key} has a red child ${child.key}`);
+        }
+      }
+      const leftHeight = check(node.left, min, node.key);
+      const rightHeight = check(node.right, node.key, max);
+      if (leftHeight !== rightHeight) {
+        throw new Error(`Black heights differ at key ${node.key}: ${leftHeight} vs ${rightHeight}`);
+      }
+      return leftHeight + (node.color === BLACK ? 1 : 0);
+    };
+
+    const blackHeight = check(root, -Infinity, Infinity);
+    if (count !== tree.size())
+      throw new Error(`Node count ${count} does not match size ${tree.size()}`);
+    return blackHeight;
+  }
+
+  function treeHeight(tree: RedBlackTree<number, number>): number {
+    const depth = (node: InspectableNode | null): number =>
+      node === null ? 0 : 1 + Math.max(depth(node.left), depth(node.right));
+    return depth((tree as any).root);
+  }
+
+  let tree: RedBlackTree<number, number>;
+
+  beforeEach(() => {
+    tree = new RedBlackTree<number, number>();
+  });
+
+  test('should stay valid after removing black leaves (insert 2, 1, 3, 4; remove 4, remove 1)', () => {
+    [2, 1, 3, 4].forEach((k) => tree.insert(k, k));
+    assertValidRedBlackTree(tree);
+    tree.remove(4);
+    assertValidRedBlackTree(tree);
+    tree.remove(1);
+    assertValidRedBlackTree(tree);
+    expect(tree.size()).toBe(2);
+    expect(tree.find(2)).toBe(2);
+    expect(tree.find(3)).toBe(3);
+  });
+
+  test('should not throw on a removal sequence that used to break the tree', () => {
+    const operations =
+      '+20 +5 +15 +26 +16 +4 +6 +23 +19 +25 +1 +13 +10 +18 +21 +22 +3 +17 -5 +14 +7 +11 +2 +12 ' +
+      '-6 +24 +9 +8 -14 -9 -8 -13';
+
+    expect(() => {
+      for (const op of operations.split(' ')) {
+        const key = Number(op.slice(1));
+        if (op[0] === '+') {
+          tree.insert(key, key);
+        } else {
+          tree.remove(key);
+        }
+      }
+    }).not.toThrow();
+
+    assertValidRedBlackTree(tree);
+    expect(tree.size()).toBe(20);
+  });
+
+  test('should match a reference Map over random inserts and removes', () => {
+    // Deterministic linear congruential generator, so failures are reproducible.
+    let seed = 42;
+    const random = (): number => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+
+    const reference = new globalThis.Map<number, number>();
+    for (let i = 1; i <= 5000; i++) {
+      const key = Math.floor(random() * 300);
+      if (random() < 0.55) {
+        tree.insert(key, i);
+        reference.set(key, i);
+      } else {
+        tree.remove(key);
+        reference.delete(key);
+      }
+
+      if (i % 50 === 0) {
+        assertValidRedBlackTree(tree);
+        expect(tree.size()).toBe(reference.size);
+        for (const [k, v] of reference) {
+          expect(tree.find(k)).toBe(v);
+        }
+        const keys: number[] = [];
+        tree.forEach((k) => keys.push(k));
+        expect(keys).toEqual([...reference.keys()].sort((a, b) => a - b));
+      }
+    }
+  });
+
+  test('should keep logarithmic height after removing half of the keys', () => {
+    for (let i = 0; i < 1024; i++) tree.insert(i, i);
+    for (let i = 0; i < 1024; i += 2) tree.remove(i);
+
+    const n = tree.size();
+    expect(n).toBe(512);
+    const blackHeight = assertValidRedBlackTree(tree);
+    expect(blackHeight).toBeLessThanOrEqual(Math.log2(n + 1) + 1);
+    expect(treeHeight(tree)).toBeLessThanOrEqual(2 * Math.log2(n + 1));
+  });
+});
